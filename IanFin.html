@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grokfin - Media Server</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; }
+    .poster { transition: all 0.2s; }
+    .poster:hover { transform: scale(1.08); z-index: 10; }
+    .sidebar { background: linear-gradient(to bottom, #1a1a1a, #111); }
+    .hero-bg {
+      background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)), url('https://picsum.photos/id/1015/1920/1080') center/cover;
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-white">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <div class="w-64 sidebar flex flex-col border-r border-zinc-800">
+      <div class="p-6 flex items-center gap-3 border-b border-zinc-800">
+        <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-2xl font-bold">G</div>
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">Grokfin</h1>
+          <p class="text-xs text-zinc-500">Media Server</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1">
+        <a href="#" onclick="showSection('home')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-zinc-800 active bg-zinc-800">
+          <i class="fa-solid fa-house w-5"></i>
+          <span>Home</span>
+        </a>
+        <a href="#" onclick="showSection('movies')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-zinc-800">
+          <i class="fa-solid fa-film w-5"></i>
+          <span>Movies</span>
+        </a>
+        <a href="#" onclick="showSection('tv')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-zinc-800">
+          <i class="fa-solid fa-tv w-5"></i>
+          <span>TV Shows</span>
+        </a>
+        <a href="#" onclick="showSection('music')" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-zinc-800">
+          <i class="fa-solid fa-music w-5"></i>
+          <span>Music</span>
+        </a>
+        <a href="#" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-zinc-800">
+          <i class="fa-solid fa-photo-video w-5"></i>
+          <span>Photos</span>
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-zinc-800">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full"></div>
+          <div>
+            <p class="font-medium">Alex Rivera</p>
+            <p class="text-xs text-emerald-400">Online</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-auto">
+
+      <!-- Top Bar -->
+      <header class="bg-zinc-900 border-b border-zinc-800 px-8 py-4 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+          <input type="text" id="search" 
+                 placeholder="Search movies, shows, actors..." 
+                 class="bg-zinc-800 text-sm border border-zinc-700 focus:border-blue-500 rounded-2xl px-5 py-3 w-96 outline-none">
+        </div>
+        
+        <div class="flex items-center gap-6 text-xl">
+          <i onclick="togglePlayer()" class="fa-solid fa-play-circle cursor-pointer hover:text-blue-400"></i>
+          <i class="fa-solid fa-bell cursor-pointer hover:text-blue-400"></i>
+          <i class="fa-solid fa-cog cursor-pointer hover:text-blue-400"></i>
+        </div>
+      </header>
+
+      <!-- Home Section -->
+      <div id="home-section" class="section p-8">
+        <div class="hero-bg h-96 rounded-3xl flex items-end p-10 mb-12 relative">
+          <div>
+            <span class="bg-red-600 text-xs px-3 py-1 rounded">TRENDING</span>
+            <h2 class="text-5xl font-bold mt-3">Dune: Part Two</h2>
+            <p class="max-w-md mt-3 text-lg">The saga continues as Paul Atreides unites with Chani and the Fremen...</p>
+            <button onclick="playMedia()" 
+                    class="mt-6 bg-white text-black px-8 py-3 rounded-2xl font-semibold flex items-center gap-2 hover:bg-blue-500 hover:text-white transition">
+              <i class="fa-solid fa-play"></i> Play Now
+            </button>
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold mb-6">Continue Watching</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" id="continue-grid"></div>
+
+        <h2 class="text-2xl font-semibold mt-12 mb-6">Recently Added</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" id="recent-grid"></div>
+      </div>
+
+      <!-- Movies Section -->
+      <div id="movies-section" class="section hidden p-8">
+        <h1 class="text-4xl font-bold mb-8">Movies</h1>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" id="movies-grid"></div>
+      </div>
+
+      <!-- TV Section -->
+      <div id="tv-section" class="section hidden p-8">
+        <h1 class="text-4xl font-bold mb-8">TV Shows</h1>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" id="tv-grid"></div>
+      </div>
+
+      <!-- Music Section -->
+      <div id="music-section" class="section hidden p-8">
+        <h1 class="text-4xl font-bold mb-8">Music</h1>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-6" id="music-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini Player -->
+  <div id="mini-player" class="hidden fixed bottom-0 left-0 right-0 bg-zinc-900 border-t border-zinc-700 p-4">
+    <div class="max-w-7xl mx-auto flex items-center gap-4">
+      <img id="now-playing-poster" src="https://picsum.photos/id/1015/80/80" class="w-12 h-12 rounded-lg object-cover">
+      <div class="flex-1">
+        <p id="now-playing-title" class="font-medium">Dune: Part Two</p>
+        <p id="now-playing-subtitle" class="text-sm text-zinc-400">Timothée Chalamet • Zendaya</p>
+      </div>
+      <div class="flex-1 flex justify-center items-center gap-6">
+        <i class="fa-solid fa-backward cursor-pointer"></i>
+        <i onclick="togglePlay()" id="play-btn" class="fa-solid fa-pause text-3xl cursor-pointer"></i>
+        <i class="fa-solid fa-forward cursor-pointer"></i>
+      </div>
+      <div class="flex-1 flex justify-end items-center gap-3">
+        <span class="text-sm">48:12 / 2:46:33</span>
+        <i onclick="togglePlayer()" class="fa-solid fa-expand cursor-pointer"></i>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tailwind script already included
+
+    const fakeMovies = [
+      {title: "Dune: Part Two", year: 2024, img: "https://picsum.photos/id/1015/300/420"},
+      {title: "Furiosa", year: 2024, img: "https://picsum.photos/id/201/300/420"},
+      {title: "Challengers", year: 2024, img: "https://picsum.photos/id/237/300/420"},
+      {title: "Kingdom of the Planet of the Apes", year: 2024, img: "https://picsum.photos/id/251/300/420"},
+      {title: "The Fall Guy", year: 2024, img: "https://picsum.photos/id/180/300/420"},
+      {title: "Deadpool & Wolverine", year: 2024, img: "https://picsum.photos/id/870/300/420"},
+    ];
+
+    function createCard(item) {
+      const div = document.createElement('div');
+      div.className = "cursor-pointer group";
+      div.innerHTML = `
+        <div class="relative overflow-hidden rounded-2xl">
+          <img src="${item.img}" class="poster w-full aspect-[2/3] object-cover">
+          <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-4 translate-y-10 group-hover:translate-y-0 transition">
+            <p class="font-semibold">${item.title}</p>
+            <p class="text-sm text-zinc-400">${item.year}</p>
+          </div>
+        </div>
+      `;
+      div.onclick = () => alert(`Opening details for: ${item.title}`);
+      return div;
+    }
+
+    function populateGrids() {
+      // Continue Watching
+      const cont = document.getElementById('continue-grid');
+      fakeMovies.slice(0, 4).forEach(item => cont.appendChild(createCard(item)));
+
+      // Recently Added
+      const rec = document.getElementById('recent-grid');
+      fakeMovies.forEach(item => rec.appendChild(createCard(item)));
+
+      // Movies
+      const mov = document.getElementById('movies-grid');
+      fakeMovies.forEach(item => mov.appendChild(createCard(item)));
+
+      // TV
+      const tv = document.getElementById('tv-grid');
+      fakeMovies.forEach(item => tv.appendChild(createCard(item)));
+
+      // Music
+      const mus = document.getElementById('music-grid');
+      fakeMovies.forEach(item => {
+        const card = createCard(item);
+        card.querySelector('img').classList.add('aspect-square');
+        mus.appendChild(card);
+      });
+    }
+
+    function showSection(section) {
+      document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(section + '-section').classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('bg-zinc-800'));
+    }
+
+    function togglePlayer() {
+      const player = document.getElementById('mini-player');
+      player.classList.toggle('hidden');
+    }
+
+    function togglePlay() {
+      const btn = document.getElementById('play-btn');
+      if (btn.classList.contains('fa-pause')) {
+        btn.classList.remove('fa-pause');
+        btn.classList.add('fa-play');
+      } else {
+        btn.classList.add('fa-pause');
+        btn.classList.remove('fa-play');
+      }
+    }
+
+    function playMedia() {
+      togglePlayer();
+      alert("🎥 Starting playback... (demo)");
+    }
+
+    // Initialize
+    window.onload = () => {
+      populateGrids();
+      showSection('home');
+    };
+  </script>
+</body>
+</html>
